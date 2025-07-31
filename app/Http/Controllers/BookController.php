@@ -2,15 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Resources\BookCollection;
+use App\Http\Resources\BookResource;
 use App\Models\Book;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
 class BookController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+    // Display a listing of the resource.
     public function index(Request $request)
     {
         $query = Book::query()->with('category');
@@ -33,20 +33,16 @@ class BookController extends Controller
         }
 
         $books = $query->paginate(10);
-        return response()->json($books, 200);
+        return new BookCollection($books);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
+    // Show the form for creating a new resource.
     public function create()
     {
         //
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
+    // Store a newly created resource in storage.
     public function store(Request $request)
     {
         $validator = Validator::make($request->all(), [
@@ -54,7 +50,7 @@ class BookController extends Controller
             'author' => 'required|string|max:255',
             'publication_date' => 'required|date',
             'publisher' => 'required|string|max:255',
-            'pages' => 'required|integer|min:1',
+            'pages' => 'required|integer|min:0',
             'category_id' => 'required|exists:categories,id'
         ]);
 
@@ -63,28 +59,22 @@ class BookController extends Controller
         }
 
         $book = Book::create($request->all());
-        return response()->json($book->load('category'), 201);
+        return new BookResource($book->load('category'));
     }
 
-    /**
-     * Display the specified resource.
-     */
+    // Display the specified resource.
     public function show(Book $book)
     {
-        return response()->json($book->load('category'), 200);
+        return new BookResource($book->load('category'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
+    // Show the form for editing the specified resource.
     public function edit(Book $book)
     {
         //
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
+    // Update the specified resource in storage.
     public function update(Request $request, Book $book)
     {
         $validator = Validator::make($request->all(), [
@@ -92,7 +82,7 @@ class BookController extends Controller
             'author' => 'required|string|max:255',
             'publication_date' => 'required|date',
             'publisher' => 'required|string|max:255',
-            'pages' => 'required|integer|min:1',
+            'pages' => 'required|integer|min:0',
             'category_id' => 'required|exists:categories,id'
         ]);
 
@@ -101,12 +91,10 @@ class BookController extends Controller
         }
 
         $book->update($request->all());
-        return response()->json($book->load('category'), 200);
+        return new BookResource($book->load('category'));
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
+    // Remove the specified resource from storage.
     public function destroy(Book $book)
     {
         $book->delete();
